@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sorting Visualizer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 860px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .algo-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .algo-btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: 1px solid #d0d0d0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      transition: all .15s;
+    }
+    .algo-btn:hover { background: #f0f0f0; }
+    .algo-btn.active { background: #378ADD; color: #fff; border-color: #378ADD; }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .custom-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #d0d0d0;
+      font-size: 13px;
+      color: #333;
+      background: #fff;
+    }
+    .custom-input:focus { outline: none; border-color: #378ADD; }
+
+    .action-btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: 1px solid #d0d0d0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .action-btn:hover { background: #f0f0f0; }
+    .action-btn.primary { background: #378ADD; color: #fff; border-color: #378ADD; }
+    .action-btn.primary:hover { background: #185FA5; }
+    .action-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .speed-label { font-size: 13px; color: #666; white-space: nowrap; }
+
+    .vis-area {
+      position: relative;
+      height: 280px;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      background: #fff;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 16px 44px;
+      overflow: hidden;
+    }
+
+    .bar-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      flex: 1;
+      max-width: 64px;
+      min-width: 20px;
+    }
+
+    .bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      transition: height .3s ease, background .2s ease;
+      position: relative;
+    }
+
+    .bar-val {
+      font-size: 11px;
+      font-weight: 500;
+      text-align: center;
+      position: absolute;
+      bottom: -24px;
+      width: 100%;
+      color: #555;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #555;
+    }
+
+    .leg-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .status {
+      margin-top: 1rem;
+      font-size: 13px;
+      color: #666;
+      min-height: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Sorting Visualizer</h1>
+
+  <div class="algo-btns">
+    <button class="algo-btn active" id="btn-bubble">Bubble Sort</button>
+    <button class="algo-btn" id="btn-insertion">Insertion Sort</button>
+    <button class="algo-btn" id="btn-selection">Selection Sort</button>
+  </div>
+
+  <div class="controls-row">
+    <input class="custom-input" id="custom-input" placeholder="Custom numbers e.g. 34, 7, 20, 5, 55, 12" />
+    <button class="action-btn primary" id="btn-set">Set</button>
+    <button class="action-btn" id="btn-random">Random</button>
+    <div class="speed-row">
+      <span class="speed-label">Speed</span>
+      <input type="range" min="1" max="5" value="3" id="speed-slider" style="width:80px">
+      <span style="font-size:13px;color:#666" id="speed-out">3</span>
+    </div>
+    <button class="action-btn primary" id="btn-sort">Sort</button>
+    <button class="action-btn" id="btn-reset">Reset</button>
+  </div>
+
+  <div class="vis-area" id="vis-area"></div>
+
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#378ADD"></div>Unsorted</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#E24B4A"></div>Comparing</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#EF9F27"></div>Swapping</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div>Sorted</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div>Current / Pivot</div>
+  </div>
+
+  <div class="status" id="status">Choose an algorithm and press Sort.</div>
+</div>
+
+<script>
+  const COLORS = {
+    default: '#378ADD',
+    compare: '#E24B4A',
+    swap:    '#EF9F27',
+    sorted:  '#1D9E75',
+    pivot:   '#7F77DD'
+  };
+
+  let arr = [], origArr = [], colorState = [], algo = 'bubble', running = false, cancelled = false;
+
+  const visArea     = document.getElementById('vis-area');
+  const statusEl    = document.getElementById('status');
+  const speedSlider = document.getElementById('speed-slider');
+  const speedOut    = document.getElementById('speed-out');
+
+  speedSlider.addEventListener('input', () => { speedOut.textContent = speedSlider.value; });
+
+  function getDelay() { return Math.round(650 / Math.pow(1.8, speedSlider.value - 1)); }
+
+  function randomArr() {
+    const n = Math.floor(Math.random() * 8) + 5;
+    return Array.from({ length: n }, () => Math.floor(Math.random() * 90) + 5);
+  }
+
+  function setArr(a) {
+    arr = [...a]; origArr = [...a];
+    colorState = arr.map(() => COLORS.default);
+    render();
+  }
+
+  function render(highlight = {}) {
+    const max = Math.max(...arr, 1);
+    visArea.innerHTML = '';
+    arr.forEach((v, i) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'bar-wrapper';
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.height = Math.max(8, (v / max) * 100) + '%';
+      bar.style.background = highlight[i] || colorState[i] || COLORS.default;
+      const label = document.createElement('div');
+      label.className = 'bar-val';
+      label.textContent = v;
+      bar.appendChild(label);
+      wrapper.appendChild(bar);
+      visArea.appendChild(wrapper);
+    });
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  async function swap(i, j) { [arr[i], arr[j]] = [arr[j], arr[i]]; }
+
+  async function bubbleSort() {
+    const n = arr.length;
+    const sortedSet = new Set();
+    for (let i = 0; i < n - 1; i++) {
+      for (let j = 0; j < n - 1 - i; j++) {
+        if (cancelled) return;
+        render({ [j]: COLORS.compare, [j+1]: COLORS.compare });
+        statusEl.textContent = `Bubble Sort: comparing ${arr[j]} and ${arr[j+1]}`;
+        await sleep(getDelay());
+        if (arr[j] > arr[j+1]) {
+          render({ [j]: COLORS.swap, [j+1]: COLORS.swap });
+          statusEl.textContent = `Swapping ${arr[j]} and ${arr[j+1]}`;
+          await sleep(getDelay());
+          await swap(j, j+1);
+        }
+        render({});
+        await sleep(getDelay() * 0.3);
+      }
+      sortedSet.add(n - 1 - i);
+      colorState = arr.map((_, k) => sortedSet.has(k) ? COLORS.sorted : COLORS.default);
+      render({});
+    }
+    colorState = arr.map(() => COLORS.sorted); render({});
+    statusEl.textContent = 'Bubble Sort complete!';
+  }
+
+  async function insertionSort() {
+    const n = arr.length;
+    colorState[0] = COLORS.sorted; render({});
+    await sleep(getDelay());
+    for (let i = 1; i < n; i++) {
+      if (cancelled) return;
+      const key = arr[i];
+      colorState[i] = COLORS.pivot; render({});
+      statusEl.textContent = `Insertion Sort: inserting ${key} into sorted portion`;
+      await sleep(getDelay());
+      let j = i - 1;
+      while (j >= 0 && arr[j] > key) {
+        if (cancelled) return;
+        render({ [j]: COLORS.compare, [j+1]: COLORS.swap });
+        statusEl.textContent = `Shifting ${arr[j]} right`;
+        await sleep(getDelay());
+        arr[j+1] = arr[j]; j--;
+        render({ [j+1]: COLORS.swap });
+        await sleep(getDelay() * 0.4);
+      }
+      arr[j+1] = key;
+      for (let k = 0; k <= i; k++) colorState[k] = COLORS.sorted;
+      render({});
+      await sleep(getDelay() * 0.4);
+    }
+    colorState = arr.map(() => COLORS.sorted); render({});
+    statusEl.textContent = 'Insertion Sort complete!';
+  }
+
+  async function selectionSort() {
+    const n = arr.length;
+    const sortedSet = new Set();
+    for (let i = 0; i < n - 1; i++) {
+      if (cancelled) return;
+      let minIdx = i;
+      render({ [i]: COLORS.pivot });
+      statusEl.textContent = `Selection Sort: finding minimum from position ${i}`;
+      await sleep(getDelay());
+      for (let j = i + 1; j < n; j++) {
+        if (cancelled) return;
+        render({ [i]: COLORS.pivot, [minIdx]: COLORS.swap, [j]: COLORS.compare });
+        statusEl.textContent = `Comparing ${arr[j]} with current min ${arr[minIdx]}`;
+        await sleep(getDelay());
+        if (arr[j] < arr[minIdx]) minIdx = j;
+        render({ [i]: COLORS.pivot, [minIdx]: COLORS.swap });
+        await sleep(getDelay() * 0.2);
+      }
+      if (minIdx !== i) {
+        render({ [i]: COLORS.swap, [minIdx]: COLORS.swap });
+        statusEl.textContent = `Swapping ${arr[i]} and ${arr[minIdx]}`;
+        await sleep(getDelay());
+        await swap(i, minIdx);
+      }
+      sortedSet.add(i);
+      colorState = arr.map((_, k) => sortedSet.has(k) ? COLORS.sorted : COLORS.default);
+      render({});
+      await sleep(getDelay() * 0.3);
+    }
+    colorState = arr.map(() => COLORS.sorted); render({});
+    statusEl.textContent = 'Selection Sort complete!';
+  }
+
+  function setRunning(v) {
+    running = v;
+    ['btn-sort','btn-reset','btn-set','btn-random'].forEach(id => {
+      document.getElementById(id).disabled = v;
+    });
+  }
+
+  document.querySelectorAll('.algo-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      if (running) return;
+      document.querySelectorAll('.algo-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      algo = b.id.replace('btn-', '');
+      statusEl.textContent = `${b.textContent} selected. Press Sort to begin.`;
+    });
+  });
+
+  document.getElementById('btn-set').addEventListener('click', () => {
+    const raw = document.getElementById('custom-input').value;
+    const nums = raw.split(/[,\s]+/).map(Number).filter(n => !isNaN(n) && n > 0 && n <= 999);
+    if (nums.length < 2) { statusEl.textContent = 'Enter at least 2 valid numbers (1–999).'; return; }
+    if (nums.length > 20) { statusEl.textContent = 'Max 20 numbers allowed.'; return; }
+    setArr(nums);
+    statusEl.textContent = 'Array set! Press Sort.';
+  });
+
+  document.getElementById('btn-random').addEventListener('click', () => {
+    document.getElementById('custom-input').value = '';
+    setArr(randomArr());
+    statusEl.textContent = 'Random array generated. Press Sort.';
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (running) { cancelled = true; return; }
+    setArr(origArr);
+    statusEl.textContent = 'Array reset. Press Sort to go again.';
+  });
+
+  document.getElementById('btn-sort').addEventListener('click', async () => {
+    if (running || arr.length < 2) return;
+    cancelled = false;
+    setRunning(true);
+    colorState = arr.map(() => COLORS.default);
+    if (algo === 'bubble') await bubbleSort();
+    else if (algo === 'insertion') await insertionSort();
+    else if (algo === 'selection') await selectionSort();
+    setRunning(false);
+  });
+
+  setArr(randomArr());
+  statusEl.textContent = 'Ready! Choose an algorithm and press Sort.';
+</script>
+</body>
+</html>
